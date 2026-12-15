@@ -86,13 +86,20 @@ class UdpSource(asyncio.DatagramProtocol):
         return {}
 
 
-def make_app(room: Room, source, fps: float = 10.0) -> web.Application:
+def make_app(room: Room, source, fps: float = 10.0, room_cfg: dict | None = None) -> web.Application:
     pipeline = Pipeline(room)
     clients: set[web.WebSocketResponse] = set()
     hello = json.dumps({"type": "config", "mode": source.mode, "room": room.describe()})
 
     async def index(_):
         return web.FileResponse(WEB / "index.html")
+
+    async def ping(_):
+        # The viewer checks this to tell "served by Python" from "static hosting".
+        return web.json_response({"ravenscope": True, "mode": source.mode})
+
+    async def room_json(_):
+        return web.Response(text=json.dumps(room_cfg), content_type="application/json")
 
     async def ws_handler(request):
         ws = web.WebSocketResponse(heartbeat=20)
@@ -136,6 +143,10 @@ def make_app(room: Room, source, fps: float = 10.0) -> web.Application:
     app = web.Application()
     app.router.add_get("/", index)
     app.router.add_get("/ws", ws_handler)
+    app.router.add_get("/api/ping", ping)
+    # Same layout as the GitHub Pages build, so ?engine=browser can be tried locally.
+    app.router.add_get("/py/room.json", room_json)
+    app.router.add_static("/py/ravenscope", ROOT / "ravenscope")
     app.router.add_static("/", WEB)
     app.on_startup.append(start)
     app.on_cleanup.append(stop)
@@ -157,5 +168,6 @@ def main(argv=None):
     room = Room.load(args.room)
     source = UdpSource("0.0.0.0", args.udp_port) if args.udp else SimSource(room, args.seed)
     log.info("mode=%s room=%s nodes=%d links=%d", source.mode, room.name, len(room.nodes), len(room.links))
-    web.run_app(make_app(room, source), host=args.host, port=args.port,
+    room_cfg = json.loads(Path(args.room).read_text())
+    web.run_app(make_app(room, source, room_cfg=room_cfg), host=args.host, port=args.port,
                 print=lambda *_: log.info("open http://%s:%d", args.host, args.port))

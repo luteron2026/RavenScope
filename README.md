@@ -38,6 +38,26 @@ In the viewer:
 
 Run the tests with `pip install -r requirements-dev.txt && pytest`.
 
+## Online demo (GitHub Pages)
+
+The same simulator runs on GitHub Pages without a server. The page loads Python
+([Pyodide](https://pyodide.org)) and numpy into the browser, and runs the same
+`ravenscope` modules the server uses. The first visit downloads about 16 MB from the
+jsDelivr CDN, and takes a few seconds to start.
+
+- Address: `https://<your-user>.github.io/RavenScope/`
+- Deployment: [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs the tests,
+  builds the site with `scripts/build_pages.sh` and publishes it on every push to `main`.
+  The repo's **Settings → Pages → Source** must be set to **GitHub Actions**.
+- Try the static build locally: `scripts/build_pages.sh && python -m http.server -d _site`.
+  Then open <http://localhost:8000>.
+- The viewer picks its engine automatically. It uses the Python server if one answers at
+  `api/ping`, and otherwise runs in the browser. Add `?engine=browser` or `?engine=server`
+  to the address to force one.
+
+Only the simulator can run on Pages. Real sensors send UDP packets on your own network,
+so live mode always needs `python -m ravenscope --udp` running on a computer there.
+
 ## What to expect from the real thing
 
 This is the honest version. The pipeline is tuned against the simulator, and a real room

@@ -39,7 +39,10 @@ class Room:
 
     @classmethod
     def load(cls, path: str | Path) -> "Room":
-        cfg = json.loads(Path(path).read_text())
+        return cls.from_dict(json.loads(Path(path).read_text()))
+
+    @classmethod
+    def from_dict(cls, cfg: dict) -> "Room":
         nodes = [Node(n["id"], np.asarray(n["pos"], dtype=float)) for n in cfg["nodes"]]
         return cls(cfg.get("name", "room"), cfg["size"], nodes, cfg.get("voxel_size", 0.25))
 
