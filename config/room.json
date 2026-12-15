@@ -1,0 +1,14 @@
+{
+  "name": "Demo room",
+  "comment": "Coordinates in metres. x = width, y = depth, z = height (up). Origin is a floor corner. Put real sensor positions here once you have hardware: spreading nodes across different heights is what gives the 3D image any vertical resolution.",
+  "size": [5.0, 4.0, 2.6],
+  "voxel_size": 0.25,
+  "nodes": [
+    { "id": "n1", "pos": [0.05, 0.05, 0.40] },
+    { "id": "n2", "pos": [4.95, 0.05, 2.10] },
+    { "id": "n3", "pos": [4.95, 3.95, 0.40] },
+    { "id": "n4", "pos": [0.05, 3.95, 2.10] },
+    { "id": "n5", "pos": [2.50, 0.05, 1.20] },
+    { "id": "n6", "pos": [2.50, 3.95, 1.50] }
+  ]
+}

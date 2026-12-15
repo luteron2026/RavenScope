@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RavenScope</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <div id="scene"></div>
+
+  <header class="brand">
+    <h1>Raven<span>Scope</span></h1>
+    <p>WiFi CSI motion observatory</p>
+  </header>
+
+  <div id="banner" class="banner hidden" role="status">
+    <strong>Simulated data</strong>
+    <span>Nothing on this screen comes from a sensor. The built-in simulator generates people and
+      their WiFi echoes so you can see the real processing pipeline work. Ghost outlines show where
+      the simulated people really are.</span>
+  </div>
+
+  <div class="topright">
+    <span id="conn" class="pill">connecting…</span>
+    <span id="mode" class="pill hidden"></span>
+  </div>
+
+  <aside class="panel left">
+    <section>
+      <h2>Presence</h2>
+      <div id="presence" class="presence">—</div>
+    </section>
+    <section>
+      <h2>Bodies tracked <small>(estimate)</small></h2>
+      <div class="row"><span id="persons" class="big">0</span><span id="persons-dots" class="dots"></span></div>
+    </section>
+    <section>
+      <h2>Motion</h2>
+      <div class="row"><span id="motion" class="big">0%</span></div>
+      <canvas id="spark" width="240" height="48"></canvas>
+    </section>
+    <section>
+      <h2>Breathing</h2>
+      <div class="row"><span id="breath" class="big">—</span><small id="breath-unit"></small></div>
+      <div class="meter"><div id="breath-conf"></div></div>
+      <p id="breath-note" class="note">Needs someone to stay still for ~30 s near a link.</p>
+    </section>
+  </aside>
+
+  <aside class="panel right">
+    <section>
+      <h2>Status</h2>
+      <dl class="kv">
+        <dt>State</dt><dd id="status">—</dd>
+        <dt>Packets/s</dt><dd id="pps">—</dd>
+        <dt>Uptime</dt><dd id="uptime">—</dd>
+      </dl>
+      <div id="calib" class="calib hidden">
+        <p>Calibrating on the empty room…</p>
+        <div class="meter"><div id="calib-bar"></div></div>
+      </div>
+    </section>
+    <section>
+      <h2>Links <small>motion per node pair</small></h2>
+      <div id="links" class="links"></div>
+    </section>
+    <section>
+      <h2>View</h2>
+      <label><input type="checkbox" id="show-voxels" checked> 3D motion image</label>
+      <label><input type="checkbox" id="show-links" checked> Radio links</label>
+      <label id="truth-toggle" class="hidden"><input type="checkbox" id="show-truth" checked> Ground truth (sim)</label>
+      <label><input type="checkbox" id="auto-rotate"> Auto-rotate</label>
+    </section>
+  </aside>
+
+  <footer class="hint">Drag to orbit · right-drag to pan · scroll to zoom</footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
