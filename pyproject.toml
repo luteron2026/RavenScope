@@ -1,0 +1,10 @@
+[project]
+name = "ravenscope"
+version = "0.1.0"
+description = "WiFi CSI motion sensing with a 3D viewer"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "aiohttp>=3.9"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
