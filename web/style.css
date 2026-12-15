@@ -72,6 +72,13 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .links .bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
 .links .bar div { height: 100%; width: 0; background: linear-gradient(90deg, #2a6cff, var(--accent), #fff); }
 
+.loading { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(380px, 86vw);
+  padding: 18px 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); text-align: center; }
+.loading p { margin: 0 0 10px; }
+.loading .note { margin: 12px 0 0; }
+.loading.error { border-color: rgba(255, 107, 107, 0.5); }
+.loading.error #loading-text { color: #ff9b9b; }
+
 .hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); color: var(--dim);
   font: 10px var(--mono); letter-spacing: 0.1em; pointer-events: none; }
 

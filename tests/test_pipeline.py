@@ -100,3 +100,16 @@ def test_dead_node_does_not_block_calibration(room):
     assert f["status"] == "running"
     dead = [room.link_id("n6", n.id) for n in room.nodes if n.id != "n6"]
     assert not any(f["link_live"][k] for k in dead)
+
+
+def test_browser_engine_matches_server_frames():
+    from ravenscope.browser import BrowserEngine
+
+    eng = BrowserEngine(ROOM.read_text())
+    hello = json.loads(eng.hello())
+    assert hello["type"] == "config" and hello["mode"] == "sim"
+    for _ in range(200):  # 20 s in 0.1 s ticks
+        f = json.loads(eng.advance(0.1))
+    assert f["type"] == "frame" and f["status"] == "running"
+    assert "truth" in f and len(f["voxels"]) == int(np.prod(eng.room.grid_dims))
+    assert abs(f["t"] - 20) < 0.5

@@ -371,27 +371,31 @@ function drawSpark() {
   ctx.fill();
 }
 
-// ------------------------------------------------------------- websocket
+// ------------------------------------------------------------- data source
+// Two engines deliver the same messages: the Python server over a WebSocket
+// (local use, and the only way to use real sensors), or Python running inside
+// this page (the static GitHub Pages demo, where no server exists).
+function handleMessage(msg) {
+  if (msg.type === 'config') {
+    const sim = msg.mode === 'sim';
+    $('banner').classList.toggle('hidden', !sim);
+    $('truth-toggle').classList.toggle('hidden', !sim);
+    const mode = $('mode');
+    mode.classList.remove('hidden');
+    mode.textContent = sim ? 'simulated' : 'live sensors';
+    mode.className = `pill ${sim ? 'sim' : 'live'}`;
+    buildRoom(msg.room);
+  } else if (msg.type === 'frame') {
+    applyFrame(msg);
+  }
+}
+
 let retry = 500;
 function connect() {
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   const conn = $('conn');
   ws.onopen = () => { conn.textContent = 'connected'; conn.className = 'pill ok'; retry = 500; };
-  ws.onmessage = (ev) => {
-    const msg = JSON.parse(ev.data);
-    if (msg.type === 'config') {
-      const sim = msg.mode === 'sim';
-      $('banner').classList.toggle('hidden', !sim);
-      $('truth-toggle').classList.toggle('hidden', !sim);
-      const mode = $('mode');
-      mode.classList.remove('hidden');
-      mode.textContent = sim ? 'simulated' : 'live sensors';
-      mode.className = `pill ${sim ? 'sim' : 'live'}`;
-      buildRoom(msg.room);
-    } else if (msg.type === 'frame') {
-      applyFrame(msg);
-    }
-  };
+  ws.onmessage = (ev) => handleMessage(JSON.parse(ev.data));
   ws.onclose = () => {
     conn.textContent = 'reconnecting…';
     conn.className = 'pill bad';
@@ -399,7 +403,45 @@ function connect() {
     retry = Math.min(retry * 2, 8000);
   };
 }
-connect();
+
+async function hasServer() {
+  try {
+    const r = await fetch('api/ping', { cache: 'no-store' });
+    return r.ok && (await r.json()).ravenscope === true;
+  } catch {
+    return false;
+  }
+}
+
+function showLoading(text, progress) {
+  $('loading').classList.toggle('hidden', text === null);
+  if (text === null) return;
+  $('loading-text').textContent = text;
+  $('loading-bar').style.width = `${Math.round(progress * 100)}%`;
+}
+
+async function start() {
+  const forced = new URLSearchParams(location.search).get('engine');
+  const staticHost = location.hostname.endsWith('.github.io');  // never has a server
+  if (forced !== 'browser' && (forced === 'server' || (!staticHost && await hasServer()))) {
+    connect();
+    return;
+  }
+  const conn = $('conn');
+  conn.textContent = 'in-browser';
+  conn.className = 'pill ok';
+  try {
+    const { startBrowserEngine } = await import('./engine.js');
+    await startBrowserEngine(handleMessage, showLoading);
+  } catch (err) {
+    console.error(err);
+    conn.textContent = 'failed';
+    conn.className = 'pill bad';
+    showLoading(`Could not start the in-browser demo: ${err.message}`, 0);
+    $('loading').classList.add('error');
+  }
+}
+start();
 
 $('auto-rotate').addEventListener('change', (e) => { controls.autoRotate = e.target.checked; });
 $('show-truth').addEventListener('change', (e) => { for (const g of ghosts.values()) g.group.visible = e.target.checked; });
